@@ -1,1 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technology &amp; Accounting, Vol. I — The Finance Leader's ERP Native Functionality Audit</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=Italiana&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy-deep: #1A2840;
+  --navy-ink: #0F1A2C;
+  --navy-light: #243450;
+  --ivory: #F0E6D2;
+  --ivory-light: #F5EEDC;
+  --ivory-page: #FAF4E6;
+  --copper: #B87333;
+  --copper-deep: #8C5A26;
+  --rule-gray: #3D4A5C;
+  --soft-gray: #5C6A7E;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; min-height: 100vh; overflow-x: hidden; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, #243450 0%, #0F1A2C 70%, #050912 100%);
+  font-family: 'Crimson Pro', Georgia, serif;
+  color: var(--ivory);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start;
+  padding: 30px 12px; min-height: 100vh;
+  position: relative;
+}
+body::before {
+  content: ""; position: fixed; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.015) 1px, transparent 2px),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,0.01) 1px, transparent 2px);
+  background-size: 4px 4px, 6px 6px;
+  pointer-events: none; z-index: 0;
+}
+
+.masthead { text-align: center; margin-bottom: 24px; z-index: 2; position: relative; }
+.masthead .imprint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 4px;
+  color: var(--copper); text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.masthead h1 {
+  font-family: 'Gloock', serif; font-size: 26px;
+  color: var(--ivory-light); letter-spacing: 1px; font-weight: 400;
+}
+.masthead h1 em {
+  font-family: 'Crimson Pro', serif; font-style: italic;
+  color: var(--copper); font-weight: 400;
+}
+
+/* Book container - StPageFlip will render into this */
+#book {
+  margin: 10px auto;
+  z-index: 2;
+  position: relative;
+}
+/* StPageFlip-generated pages get .stf__block, individual pages get .stf__item */
+.stf__parent { box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 8px 20px rgba(0,0,0,0.4); }
+
+/* Each page styling */
+.page {
+  background: var(--ivory-page);
+  overflow: hidden;
+  font-family: 'Crimson Pro', Georgia, serif;
+  color: var(--navy-ink);
+  position: relative;
+}
+.page-content {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+/* COVER PAGE */
+.page.cover {
+  background: var(--navy-deep);
+  color: var(--ivory-light);
+  padding: 0;
+}
+.page.cover::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 25% 20%, rgba(255,255,255,0.025) 1px, transparent 2px),
+    radial-gradient(circle at 75% 80%, rgba(255,255,255,0.02) 1px, transparent 2px);
+  background-size: 4px 4px, 6px 6px; pointer-events: none;
+}
+.cover-content {
+  position: relative; z-index: 2; height: 100%;
+  padding: 32px 36px 22px;
+  display: flex; flex-direction: column;
+}
+.cover-frame-outer { position: absolute; inset: 18px; border: 0.5px solid var(--copper); pointer-events: none; z-index: 1; }
+.cover-frame-inner { position: absolute; inset: 26px; border: 1.5px solid var(--copper); pointer-events: none; z-index: 1; }
+.cover-corners { position: absolute; inset: 32px; pointer-events: none; z-index: 1; }
+.cover-corner { position: absolute; width: 12px; height: 12px; border-color: var(--copper); }
+.cover-corner.tl { top: 0; left: 0; border-top: 0.8px solid; border-left: 0.8px solid; }
+.cover-corner.tr { top: 0; right: 0; border-top: 0.8px solid; border-right: 0.8px solid; }
+.cover-corner.bl { bottom: 0; left: 0; border-bottom: 0.8px solid; border-left: 0.8px solid; }
+.cover-corner.br { bottom: 0; right: 0; border-bottom: 0.8px solid; border-right: 0.8px solid; }
+.cover-header {
+  margin-top: 24px; text-align: center;
+  font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 4px;
+  color: var(--copper); text-transform: uppercase;
+  padding: 7px 0; border-top: 0.4px solid var(--copper); border-bottom: 0.4px solid var(--copper);
+}
+.cover-epigraph { text-align: center; margin-top: 14px; }
+.cover-epigraph .latin { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 11px; color: var(--copper); }
+.cover-epigraph .trans { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 9px; color: var(--ivory); margin-top: 3px; }
+.cover-epigraph .rule { width: 80px; height: 0.5px; background: var(--copper); margin: 7px auto 0; }
+.cover-mark-row {
+  margin: 12px 0 6px; display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.cover-mark-row .rule { flex: 1; height: 0.5px; background: var(--copper); max-width: 100px; }
+.cover-mark-row .dot { width: 3px; height: 3px; background: var(--copper); border-radius: 50%; }
+.cover-mark-row .diamond { width: 8px; height: 8px; background: var(--copper); transform: rotate(45deg); }
+.cover-preamble { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 10px; color: var(--ivory); text-align: center; margin: 4px 0 0; }
+.cover-title { font-family: 'Gloock', serif; font-size: 46px; color: var(--ivory-light); text-align: center; line-height: 1.0; font-weight: 400; letter-spacing: -0.5px; margin-top: 10px; }
+.cover-amp { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 36px; color: var(--copper); text-align: center; margin: 4px 0; font-weight: 400; }
+.cover-rule-mid { margin: 8px auto 12px; width: 140px; height: 0.6px; background: var(--copper); position: relative; }
+.cover-rule-mid::after { content: ""; position: absolute; width: 5px; height: 5px; background: var(--copper); left: 50%; top: 50%; margin-left: -2.5px; margin-top: -2.5px; transform: rotate(45deg); }
+.cover-subtitle { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 11.5px; color: var(--ivory); text-align: center; line-height: 1.5; }
+.cover-author-rule { width: 70px; height: 0.5px; background: var(--copper); margin: 14px auto 6px; }
+.cover-byline { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 10px; color: var(--ivory); text-align: center; }
+.cover-author-name { font-family: 'Italiana', serif; font-size: 19px; color: var(--ivory-light); text-align: center; margin-top: 1px; letter-spacing: 0.5px; }
+.cover-credentials { font-family: 'IBM Plex Mono', monospace; font-size: 6.5px; letter-spacing: 2.5px; color: var(--copper); text-align: center; margin-top: 5px; text-transform: uppercase; }
+.cover-emblem-wrap { margin: 12px auto 14px; position: relative; width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; }
+.cover-emblem-svg { width: 100%; height: 100%; }
+.cover-treatise-block { margin-top: auto; }
+.cover-treatise-rule { height: 0.5px; background: var(--copper); margin: 0 24px; }
+.cover-treatise-text { font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 3.5px; color: var(--ivory); text-align: center; padding: 8px 0; }
+.cover-plate { margin: 14px auto 8px; width: 240px; border: 0.5px solid var(--copper); display: flex; position: relative; }
+.cover-plate::before { content: ""; position: absolute; inset: 3px; border: 0.25px solid var(--copper); pointer-events: none; }
+.cover-plate-cell { flex: 1; padding: 6px 7px; text-align: left; }
+.cover-plate-cell + .cover-plate-cell { border-left: 0.4px solid var(--copper); }
+.cover-plate-label { font-family: 'IBM Plex Mono', monospace; font-size: 5px; letter-spacing: 1px; color: var(--ivory); margin-bottom: 2px; }
+.cover-plate-value { font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 7px; color: var(--ivory-light); }
+.cover-bottom-imprint { font-family: 'IBM Plex Mono', monospace; font-size: 5.5px; letter-spacing: 3px; color: var(--copper); text-align: center; margin-top: 4px; }
+.cover-rights { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 6.5px; color: var(--ivory); text-align: center; margin-top: 3px; }
+
+/* INNER PAGES */
+.page.inner {
+  padding: 38px 32px 36px;
+  font-size: 10px; line-height: 1.5;
+}
+.page.inner::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 26px;
+  background: var(--navy-deep);
+  background-image:
+    radial-gradient(circle at 25% 50%, rgba(255,255,255,0.04) 1px, transparent 2px),
+    radial-gradient(circle at 75% 30%, rgba(255,255,255,0.03) 1px, transparent 2px);
+  background-size: 4px 4px;
+}
+.page-running-header {
+  position: absolute; top: 7px; left: 0; right: 0; text-align: center;
+  font-family: 'IBM Plex Mono', monospace; font-size: 6px; letter-spacing: 2.5px;
+  color: var(--copper); z-index: 2;
+}
+.page.inner::after {
+  content: ""; position: absolute; top: 32px; left: 28px; right: 28px;
+  height: 0.5px; background: var(--copper);
+}
+.inner-content { margin-top: 12px; flex: 1; display: flex; flex-direction: column; }
+.section-marker {
+  font-family: 'IBM Plex Mono', monospace; font-size: 6.5px; letter-spacing: 3px;
+  color: var(--copper); text-align: center; margin-bottom: 4px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.section-marker .rule { flex: 1; height: 0.5px; background: var(--copper); max-width: 60px; }
+.section-marker .diamond { width: 4px; height: 4px; background: var(--copper); transform: rotate(45deg); }
+.page.inner h1 {
+  font-family: 'Gloock', serif; font-size: 18px; color: var(--navy-deep);
+  margin-bottom: 4px; font-weight: 400; letter-spacing: -0.3px; line-height: 1.15;
+}
+.h1-rule-centered {
+  width: 70px; margin: 5px auto 9px; height: 0.6px; background: var(--copper); position: relative;
+}
+.h1-rule-centered::after {
+  content: ""; position: absolute; width: 4px; height: 4px; background: var(--copper);
+  left: 50%; top: 50%; margin-left: -2px; margin-top: -2px; transform: rotate(45deg);
+}
+.page.inner h2 {
+  font-family: 'IBM Plex Serif', serif; font-size: 11px; color: var(--copper-deep);
+  margin: 10px 0 3px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.page.inner p { margin-bottom: 6px; text-align: justify; }
+.page.inner p.lead { font-style: italic; color: var(--rule-gray); margin-bottom: 10px; font-size: 10px; text-align: center; }
+.callout {
+  background: rgba(184, 115, 51, 0.08); border-left: 3px solid var(--copper);
+  padding: 8px 11px; margin: 10px 0;
+  font-style: italic; font-size: 9.5px; color: var(--rule-gray); line-height: 1.45;
+  text-align: left;
+}
+.q-block { margin-bottom: 7px; }
+.q-block .q { font-family: 'IBM Plex Serif', serif; font-weight: 600; font-size: 10px; color: var(--navy-deep); margin-bottom: 2px; line-height: 1.3; }
+.q-block .a { font-size: 9px; color: var(--rule-gray); font-style: italic; line-height: 1.4; padding-left: 8px; }
+.flowchart { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.flow-step { display: flex; align-items: stretch; gap: 12px; position: relative; }
+.flow-step:not(:last-child) .flow-numeral::after {
+  content: ""; position: absolute; left: 50%; top: 100%;
+  transform: translateX(-50%); width: 0.7px; height: 12px;
+  background: var(--copper); z-index: 1;
+}
+.flow-step:not(:last-child) .flow-numeral::before {
+  content: "▼"; position: absolute; left: 50%;
+  bottom: -14px; transform: translateX(-50%);
+  color: var(--copper); font-size: 6px; z-index: 2;
+}
+.flow-numeral {
+  width: 40px; height: 42px; border: 0.8px solid var(--copper);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Gloock', serif; font-size: 15px; color: var(--navy-deep);
+  position: relative; flex-shrink: 0;
+}
+.flow-content { flex: 1; padding: 3px 0; }
+.flow-title { font-family: 'IBM Plex Serif', serif; font-weight: 600; font-size: 11px; color: var(--navy-deep); margin-bottom: 2px; }
+.flow-title-rule { width: 22px; height: 0.5px; background: var(--copper); margin-bottom: 4px; }
+.flow-desc { font-style: italic; font-size: 9px; color: var(--rule-gray); line-height: 1.35; }
+.framework-grid {
+  display: grid; grid-template-columns: 1.2fr 2.5fr 0.9fr 0.9fr; gap: 0;
+  border: 1px solid #DDD0B5; font-size: 8.5px; margin: 8px 0 10px;
+}
+.framework-grid > div { padding: 6px 7px; border-bottom: 1px solid #E8DCC2; border-right: 1px solid #E8DCC2; }
+.framework-grid > div:nth-child(4n) { border-right: none; }
+.framework-grid > div:nth-last-child(-n+4) { border-bottom: none; }
+.framework-grid .header { background: var(--navy-deep); color: var(--ivory-light); font-family: 'IBM Plex Mono', monospace; font-size: 7px; letter-spacing: 1px; font-weight: 700; text-transform: uppercase; }
+.framework-grid .label { font-family: 'IBM Plex Serif', serif; font-weight: 600; color: var(--navy-deep); font-size: 9px; }
+.framework-grid .priority { font-family: 'IBM Plex Mono', monospace; font-size: 7.5px; font-weight: 700; letter-spacing: 1px; color: var(--copper-deep); }
+.roi-formula {
+  background: #F0E8D5; border-top: 0.5px solid var(--copper); border-bottom: 0.5px solid var(--copper);
+  padding: 11px 10px; margin: 10px 0; text-align: center;
+  font-family: 'Gloock', serif; font-size: 11px; color: var(--navy-deep); line-height: 1.4;
+}
+.roi-formula .op { color: var(--copper); font-family: 'Crimson Pro', serif; font-style: italic; margin: 0 3px; }
+.page-footer-rule { position: absolute; bottom: 32px; left: 28px; right: 28px; height: 0.4px; background: var(--copper); opacity: 0.7; }
+.page-folio {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  width: 19px; height: 19px; border-radius: 50%; border: 0.5px solid var(--copper);
+  background: var(--ivory-page); display: flex; align-items: center; justify-content: center;
+  font-family: 'Gloock', serif; font-size: 9px; color: var(--navy-deep); z-index: 3;
+}
+.page-footer-l, .page-footer-r {
+  position: absolute; bottom: 14px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 5.5px; letter-spacing: 1.5px; color: var(--soft-gray);
+}
+.page-footer-l { left: 28px; }
+.page-footer-r { right: 28px; }
+.colophon-final { margin-top: 12px; text-align: center; }
+.colophon-final-rule { width: 160px; margin: 10px auto 8px; height: 0.5px; background: var(--copper); position: relative; }
+.colophon-final-rule::after { content: ""; position: absolute; width: 4px; height: 4px; background: var(--copper); left: 50%; top: 50%; margin-left: -2px; margin-top: -2px; transform: rotate(45deg); }
+.colophon-press { font-family: 'IBM Plex Mono', monospace; font-size: 7.5px; letter-spacing: 3.5px; color: var(--copper); margin-bottom: 3px; }
+.colophon-loc { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 9px; color: var(--soft-gray); margin-bottom: 6px; }
+.colophon-rights { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 7.5px; color: var(--soft-gray); }
+
+/* Controls */
+.controls { margin-top: 24px; display: flex; align-items: center; gap: 22px; z-index: 2; position: relative; }
+.btn {
+  background: transparent; border: 1px solid var(--copper); color: var(--copper);
+  padding: 9px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.25s ease;
+}
+.btn:hover { background: var(--copper); color: var(--navy-deep); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn:disabled:hover { background: transparent; color: var(--copper); }
+.page-indicator { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ivory); letter-spacing: 2px; min-width: 70px; text-align: center; }
+.page-indicator span { color: var(--copper); }
+.flip-hint { margin-top: 14px; font-family: 'Crimson Pro', serif; font-style: italic; font-size: 12px; color: rgba(240, 230, 210, 0.5); letter-spacing: 0.5px; text-align: center; z-index: 2; position: relative; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="imprint">Institutional Finance Series &middot; Vol. I</div>
+  <h1>Technology <em>&amp;</em> Accounting</h1>
+</div>
+
+<!-- BOOK CONTAINER - StPageFlip will use this -->
+<div id="book"></div>
+
+<div class="controls">
+  <button class="btn" id="prevBtn" aria-label="Previous">&larr; Prev</button>
+  <div class="page-indicator"><span id="curPage">1</span> / <span id="totPage">9</span></div>
+  <button class="btn" id="nextBtn" aria-label="Next">Next &rarr;</button>
+</div>
+
+<div class="flip-hint">Drag the corner of a page to turn &middot; or use the buttons</div>
+
+<!-- StPageFlip library from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
+
+<script>
+// ============================================================
+// EMBLEM SVG (printer's device on cover)
+// ============================================================
+function emblemSVG() {
+  const cx = 65, cy = 65, r = 40, motoR = r + 9;
+  const ticks = Array.from({length: 24}, (_, i) => {
+    const a = (i / 24) * 2 * Math.PI;
+    const inR = r - 5;
+    const outR = i % 6 === 0 ? r - 3 : r - 4;
+    return `<line x1="${cx + inR*Math.cos(a)}" y1="${cy + inR*Math.sin(a)}" x2="${cx + outR*Math.cos(a)}" y2="${cy + outR*Math.sin(a)}" stroke="#B87333" stroke-width="0.4"/>`;
+  }).join('');
+  const leftDigits = ['1','0','1'].map((v,i) => `<text x="${cx-11}" y="${cy-2+i*5.5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.8" fill="#F0E6D2">${v}</text>`).join('');
+  const rightDigits = ['0','1','0'].map((v,i) => `<text x="${cx+11}" y="${cy-2+i*5.5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="4.8" fill="#F0E6D2">${v}</text>`).join('');
+  return `<svg class="cover-emblem-svg" viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <path id="topArc" d="M ${cx - motoR * 0.85},${cy - motoR * 0.53} A ${motoR},${motoR} 0 0 1 ${cx + motoR * 0.85},${cy - motoR * 0.53}" fill="none"/>
+      <path id="botArc" d="M ${cx - motoR * 0.75},${cy + motoR * 0.66} A ${motoR},${motoR} 0 0 0 ${cx + motoR * 0.75},${cy + motoR * 0.66}" fill="none"/>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#B87333" stroke-width="1.4"/>
+    <circle cx="${cx}" cy="${cy}" r="${r-5}" fill="none" stroke="#B87333" stroke-width="0.5"/>
+    ${ticks}
+    <line x1="${cx}" y1="${cy-22}" x2="${cx}" y2="${cy+22}" stroke="#F0E6D2" stroke-width="1"/>
+    <line x1="${cx-22}" y1="${cy+8}" x2="${cx+22}" y2="${cy+8}" stroke="#F0E6D2" stroke-width="1"/>
+    <text x="${cx-11}" y="${cy+15}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="700" fill="#F0E6D2">DR</text>
+    <text x="${cx+11}" y="${cy+15}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="700" fill="#F0E6D2">CR</text>
+    ${leftDigits}${rightDigits}
+    <text font-family="IBM Plex Mono, monospace" font-size="6.5" font-weight="700" fill="#B87333" letter-spacing="1.6">
+      <textPath href="#topArc" startOffset="50%" text-anchor="middle">DEBITOR &middot; ET &middot; CREDITOR</textPath>
+    </text>
+    <text font-family="IBM Plex Mono, monospace" font-size="6.5" font-weight="700" fill="#B87333" letter-spacing="1.6">
+      <textPath href="#botArc" startOffset="50%" text-anchor="middle">NULLIVS &middot; IN &middot; VERBA</textPath>
+    </text>
+    <circle cx="${cx-r-7}" cy="${cy}" r="1.5" fill="#B87333"/>
+    <circle cx="${cx+r+7}" cy="${cy}" r="1.5" fill="#B87333"/>
+  </svg>`;
+}
+
+function pageFooter(folio) {
+  return `<div class="page-footer-rule"></div>
+    <div class="page-footer-l">INSTITUTIONAL PRESS</div>
+    <div class="page-folio">${folio}</div>
+    <div class="page-footer-r">REF. MMXXVI / 001</div>`;
+}
+function runHeader() {
+  return `<div class="page-running-header">INSTITUTIONAL FINANCE SERIES &middot; VOL. I &middot; TECHNOLOGY &amp; ACCOUNTING</div>`;
+}
+function sectionMarker(label) {
+  return `<div class="section-marker">
+    <span class="rule"></span><span class="diamond"></span>
+    <span>${label}</span>
+    <span class="diamond"></span><span class="rule"></span>
+  </div>`;
+}
+
+// ============================================================
+// BUILD PAGES (each becomes a child div of #book)
+// ============================================================
+const bookEl = document.getElementById('book');
+
+// Helper to create a page
+function makePage(className, innerHTML, isHard) {
+  const div = document.createElement('div');
+  div.className = 'page ' + className;
+  if (isHard) div.setAttribute('data-density', 'hard');
+  div.innerHTML = innerHTML;
+  return div;
+}
+
+// Page 1: COVER (hard cover - flips like a real book cover)
+bookEl.appendChild(makePage('cover', `
+  <div class="cover-content">
+    <div class="cover-frame-outer"></div>
+    <div class="cover-frame-inner"></div>
+    <div class="cover-corners">
+      <div class="cover-corner tl"></div><div class="cover-corner tr"></div>
+      <div class="cover-corner bl"></div><div class="cover-corner br"></div>
+    </div>
+    <div class="cover-header">VOL. I &middot; INSTITUTIONAL FINANCE SERIES &middot; EST. MMXXVI</div>
+    <div class="cover-epigraph">
+      <div class="latin">&ldquo; Serva ordinem et ordo servabit te. &rdquo;</div>
+      <div class="trans">Keep order, and order will keep you.</div>
+      <div class="rule"></div>
+    </div>
+    <div class="cover-mark-row">
+      <div class="rule"></div><div class="dot"></div>
+      <div class="diamond"></div>
+      <div class="dot"></div><div class="rule"></div>
+    </div>
+    <div class="cover-preamble">Being a Treatise on</div>
+    <div class="cover-title">Technology</div>
+    <div class="cover-amp">&amp;</div>
+    <div class="cover-title">Accounting</div>
+    <div class="cover-rule-mid"></div>
+    <div class="cover-subtitle">
+      On the Architecture of the Modern Ledger,<br>
+      the Discipline of Numbers, and the Native Systems<br>
+      by which They are Recorded, Reconciled, and Rendered.
+    </div>
+    <div class="cover-author-rule"></div>
+    <div class="cover-byline">compiled by</div>
+    <div class="cover-author-name">V. Kostich</div>
+    <div class="cover-credentials">CONTROLLER &nbsp;&middot;&nbsp; FINANCE PRACTITIONER</div>
+    <div class="cover-emblem-wrap">${emblemSVG()}</div>
+    <div class="cover-treatise-block">
+      <div class="cover-treatise-rule"></div>
+      <div class="cover-treatise-text">A &nbsp; T R E A T I S E &nbsp;&middot;&nbsp; A &nbsp; R E F E R E N C E &nbsp;&middot;&nbsp; A &nbsp; P R I M E R</div>
+      <div class="cover-treatise-rule"></div>
+    </div>
+    <div class="cover-plate">
+      <div class="cover-plate-cell">
+        <div class="cover-plate-label">CLASSIFICATION</div>
+        <div class="cover-plate-value">HF 5635 / QA 76</div>
+      </div>
+      <div class="cover-plate-cell">
+        <div class="cover-plate-label">EDITION</div>
+        <div class="cover-plate-value">FIRST &middot; MMXXVI</div>
+      </div>
+      <div class="cover-plate-cell">
+        <div class="cover-plate-label">IMPRINT</div>
+        <div class="cover-plate-value">LAGUNA NIGUEL</div>
+      </div>
+    </div>
+    <div class="cover-bottom-imprint">INSTITUTIONAL &nbsp; PRESS &nbsp;&middot;&nbsp; LAGUNA NIGUEL &nbsp;&middot;&nbsp; MMXXVI</div>
+    <div class="cover-rights">All rights reserved. &nbsp;&middot;&nbsp; Cum privilegio.</div>
+  </div>
+`, true));
+
+// Page 2: PROLOGUE
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    <div class="section-marker">
+      <span>P R O L O G U E</span><span class="diamond"></span><span>V O L U M E &nbsp; I</span>
+    </div>
+    <h1>The Finance Leader's<br>ERP Native Functionality Audit</h1>
+    <div class="h1-rule-centered"></div>
+    <p class="lead">Twenty-five questions to ask before hiring or cutting headcount.</p>
+    <h2>On the Premise of This Volume</h2>
+    <p>Most enterprise resource planning systems run at a fraction of their native capability. Companies pay for functionality they never turn on, then add headcount to cover the gap manually. When leadership asks why finance headcount is growing, the conversation almost always skips the most important question: <i>what does our ERP already do that we are doing by hand?</i></p>
+    <p>This volume gives Controllers, Chief Financial Officers, and finance leaders twenty-five audit questions, organized by function, to systematically uncover unused ERP capability before the next staffing or budget conversation.</p>
+    <div class="callout">
+      <strong>Use this volume before:</strong> requesting new headcount, defending existing headcount, evaluating an ERP migration, walking into a leadership meeting on finance efficiency, or onboarding into a new Controller or CFO role.
+    </div>
+    <h2>On the Practitioner's Method</h2>
+    <p>For every question that follows, document three things: first, whether the functionality is available natively; second, whether it is currently turned on; third, what the configuration effort is to enable it. The answers become your automation backlog.</p>
+  </div>
+  ${pageFooter('I')}
+`));
+
+// Page 3: FLOWCHART
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('F I G U R E &nbsp; I &nbsp;&middot;&nbsp; T H E &nbsp; M E T H O D')}
+    <h1 style="text-align:center;">The Audit, in Seven Movements</h1>
+    <div class="h1-rule-centered"></div>
+    <p class="lead">A practitioner's flowchart, from inventory to iteration.</p>
+    <div class="flowchart">
+      <div class="flow-step"><div class="flow-numeral">I</div><div class="flow-content"><div class="flow-title">Inventory</div><div class="flow-title-rule"></div><div class="flow-desc">List every manual finance task. Catalog hours per month per task.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">II</div><div class="flow-content"><div class="flow-title">Interrogate</div><div class="flow-title-rule"></div><div class="flow-desc">Ask the 25 questions of your ERP, IT lead, or implementation partner.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">III</div><div class="flow-content"><div class="flow-title">Classify</div><div class="flow-title-rule"></div><div class="flow-desc">Sort each gap: native config, light custom, or full development.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">IV</div><div class="flow-content"><div class="flow-title">Estimate</div><div class="flow-title-rule"></div><div class="flow-desc">Hours saved &times; 12 &times; fully-loaded labor cost. Conservative numbers.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">V</div><div class="flow-content"><div class="flow-title">Sequence</div><div class="flow-title-rule"></div><div class="flow-desc">Tier 1: native config first. Tier 2: light custom. Tier 3: deferred.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">VI</div><div class="flow-content"><div class="flow-title">Present</div><div class="flow-title-rule"></div><div class="flow-desc">Lead with the FTE number. Group by effort. End with a specific ask.</div></div></div>
+      <div class="flow-step"><div class="flow-numeral">VII</div><div class="flow-content"><div class="flow-title">Measure &amp; Iterate</div><div class="flow-title-rule"></div><div class="flow-desc">Track hours recovered against estimate. Refine and repeat quarterly.</div></div></div>
+    </div>
+  </div>
+  ${pageFooter('II')}
+`));
+
+// Page 4: AP
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('S E C T I O N &nbsp; I')}
+    <h1 style="text-align:center;">Accounts Payable</h1>
+    <div class="h1-rule-centered"></div>
+    <p style="font-style:italic;color:var(--rule-gray);font-size:10px;margin-bottom:8px;text-align:center;">Where most finance teams discover the largest gap between manual effort and available automation.</p>
+    <div class="q-block"><div class="q">1. Does the system automatically generate payment proposals from vendor terms and due dates?</div><div class="a">Most modern ERPs (Dynamics 365, Business Central, NetSuite, SAP, Sage Intacct) support this natively.</div></div>
+    <div class="q-block"><div class="q">2. Can NACHA ACH files be generated directly from the payment journal?</div><div class="a">Native in nearly every modern ERP. Eliminates manual bank-portal entry and physical check printing.</div></div>
+    <div class="q-block"><div class="q">3. Is positive pay file generation configured for your bank?</div><div class="a">Native output, but requires the bank's positive pay specification. Critical fraud control often overlooked.</div></div>
+    <div class="q-block"><div class="q">4. Are 1099-eligible vendors and payments tracked natively?</div><div class="a">Most ERPs track 1099 amounts at the vendor or transaction level and produce year-end reports.</div></div>
+    <div class="q-block"><div class="q">5. Are vendor invoice approval workflows automated?</div><div class="a">Modern ERPs include configurable approval workflows by amount, GL account, or department.</div></div>
+    <div class="q-block"><div class="q">6. Does the system support OCR or AI-driven invoice capture?</div><div class="a">Native or low-cost add-on in most platforms. Reduces inbound data entry by sixty to eighty percent.</div></div>
+  </div>
+  ${pageFooter('III')}
+`));
+
+// Page 5: AR + GL
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('S E C T I O N &nbsp; I I')}
+    <h1 style="text-align:center;">Accounts Receivable</h1>
+    <div class="h1-rule-centered"></div>
+    <div class="q-block"><div class="q">7. Does the system auto-invoice from confirmed and shipped sales orders?</div><div class="a">Native in most ERPs, configurable on a timer. Invoicing one to two days faster materially improves DSO.</div></div>
+    <div class="q-block"><div class="q">8. Can incoming customer payments be auto-matched to open invoices?</div><div class="a">Cash application auto-match is native; lockbox files typically auto-match at eighty percent or higher.</div></div>
+    <div class="q-block"><div class="q">9. Are dunning letters and collection reminders automated?</div><div class="a">Native in most ERPs. Configurable by aging bucket, customer segment, or amount.</div></div>
+    <div class="q-block"><div class="q">10. Are AR aging dashboards accessible to leadership directly?</div><div class="a">If leadership emails finance for AR aging, that is a tool-access gap, not a reporting gap.</div></div>
+    <div class="q-block"><div class="q">11. Are credit limits and credit holds enforced automatically?</div><div class="a">Native order-management feature. Prevents shipping to delinquent accounts.</div></div>
+    ${sectionMarker('S E C T I O N &nbsp; I I I')}
+    <h1 style="text-align:center;">General Ledger &amp; Close</h1>
+    <div class="h1-rule-centered"></div>
+    <div class="q-block"><div class="q">12. Are recurring journal entries posted on a schedule?</div><div class="a">Native job-queue functionality. Eliminates manual posting of rent, allocations, prepaid amortization.</div></div>
+    <div class="q-block"><div class="q">13. Does fixed asset depreciation post automatically each period?</div><div class="a">Native fixed asset module supports automated calculation and posting.</div></div>
+    <div class="q-block"><div class="q">14. Is bank reconciliation auto-matching configured?</div><div class="a">Native bank reconciliation matches statement transactions to ledger entries via configurable rules.</div></div>
+    <div class="q-block"><div class="q">15. Are intercompany eliminations automated?</div><div class="a">Native in most multi-entity ERPs.</div></div>
+  </div>
+  ${pageFooter('IV')}
+`));
+
+// Page 6: Reporting + Compliance
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('S E C T I O N &nbsp; I V')}
+    <h1 style="text-align:center;">Reporting &amp; Analytics</h1>
+    <div class="h1-rule-centered"></div>
+    <div class="q-block"><div class="q">16. Do all finance team members have working Power BI or native BI tool access?</div><div class="a">Often a permissions or licensing issue, not a tool limitation. A one-hour IT fix, not a project.</div></div>
+    <div class="q-block"><div class="q">17. Are budget-versus-actual reports running natively against the ERP?</div><div class="a">Native budget modules connect to actuals via OData or direct ERP integration.</div></div>
+    <div class="q-block"><div class="q">18. Is labor cost by location, department, or cost center reportable natively?</div><div class="a">Requires payroll journal posting with cost-center dimensions; native reporting handles the rest.</div></div>
+    <div class="q-block"><div class="q">19. Are KPI dashboards available to leadership in real time?</div><div class="a">Native role-center cues exist in most modern ERPs. Replaces weekly KPI emails.</div></div>
+    ${sectionMarker('S E C T I O N &nbsp; V')}
+    <h1 style="text-align:center;">Compliance &amp; Controls</h1>
+    <div class="h1-rule-centered"></div>
+    <div class="q-block"><div class="q">20. Are segregation-of-duties controls enforced through ERP roles?</div><div class="a">Native role-based security. SOX-style controls should live in the system.</div></div>
+    <div class="q-block"><div class="q">21. Is audit trail and change history captured automatically?</div><div class="a">Native in every modern ERP. The default, not an add-on.</div></div>
+    <div class="q-block"><div class="q">22. Are sales tax calculations automated (Avalara, Vertex, or native)?</div><div class="a">Native or via standard connector. Multi-state sales tax handled manually is a major risk.</div></div>
+    <div class="q-block"><div class="q">23&ndash;25. Bank statement imports, master-data validations, document retention.</div><div class="a">All native in modern ERPs. Foundational rather than glamorous, yet they underpin everything else.</div></div>
+  </div>
+  ${pageFooter('V')}
+`));
+
+// Page 7: Frameworks
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('F I G U R E &nbsp; I I &nbsp;&middot;&nbsp; F R A M E W O R K')}
+    <h1 style="text-align:center;">Native, Custom, or Deferred</h1>
+    <div class="h1-rule-centered"></div>
+    <p style="font-style:italic;color:var(--rule-gray);font-size:10px;margin-bottom:6px;text-align:center;">Once each gap has an answer, classify it. The classification determines effort, cost, and sequencing.</p>
+    <div class="framework-grid">
+      <div class="header">Bucket</div><div class="header">What It Means</div><div class="header">Effort</div><div class="header">Sequence</div>
+      <div class="label">Native Configuration</div><div>Functionality exists; not turned on. Setup, parameters, security roles.</div><div><i>Hours to days</i></div><div class="priority">FIRST</div>
+      <div class="label">Light Customization</div><div>Native foundation with minor extensions: custom fields, simple reports.</div><div><i>Days to weeks</i></div><div class="priority">SECOND</div>
+      <div class="label">Custom Development</div><div>Functionality not native; requires development hours and ongoing maintenance.</div><div><i>Weeks to months</i></div><div class="priority">LAST</div>
+    </div>
+    ${sectionMarker('F I G U R E &nbsp; I I I &nbsp;&middot;&nbsp; R . O . I .')}
+    <h1 style="text-align:center;">On Estimating the Return</h1>
+    <div class="h1-rule-centered"></div>
+    <p style="font-size:10px;">For each automation, estimate hard-dollar savings using a single formula. Be conservative&mdash;leadership credibility comes from numbers that hold up under scrutiny.</p>
+    <div class="roi-formula">
+      Hours Saved <span class="op">&times;</span> 12 Months <span class="op">&times;</span> Loaded Cost <span class="op">=</span> Annual Savings
+    </div>
+    <p style="font-size:9.5px;">Note indirect benefits separately&mdash;DSO improvement, fraud prevention, compliance risk reduction, audit hours, error rates.</p>
+  </div>
+  ${pageFooter('VI')}
+`));
+
+// Page 8: Presenting
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('S E C T I O N &nbsp; V I')}
+    <h1 style="text-align:center;">Presenting to Leadership</h1>
+    <div class="h1-rule-centered"></div>
+    <p style="font-style:italic;color:var(--rule-gray);font-size:10px;margin-bottom:8px;text-align:center;">The audit is only valuable if leadership acts upon it.</p>
+    <h2>I. Lead with the Total Number</h2>
+    <p>Open with the headline: total hours recovered per month, full-time-equivalent capacity returned, and direct annual savings. Leadership remembers the number&mdash;never the list.</p>
+    <h2>II. Group by Effort, Not Function</h2>
+    <p>Three tiers: native configuration, light customization, custom development. Fast wins first, larger investments last.</p>
+    <h2>III. Frame Indirect Benefits Separately</h2>
+    <p>Hard-dollar savings in the headline. Indirect benefits in a second column.</p>
+    <h2>IV. End with the Ask</h2>
+    <p>Be specific: a prioritization session with IT, agreement on the efficiency metric, authorization to begin Tier 1 immediately. Vague asks earn vague responses.</p>
+    <h2>V. Anticipate the Pushback</h2>
+    <p>Be ready for &ldquo;why didn't we do this sooner?&rdquo; (turnover, competing priorities) and &ldquo;can we cut headcount now?&rdquo; (no&mdash;sequence the automation, measure throughput, then right-size).</p>
+    <div class="callout">
+      <strong>The fundamental shift.</strong> Stop framing finance headcount around what the team needs. Start framing it around what the system can already do that the team is doing manually.
+    </div>
+  </div>
+  ${pageFooter('VII')}
+`));
+
+// Page 9: COLOPHON (hard back cover)
+bookEl.appendChild(makePage('inner', `
+  ${runHeader()}
+  <div class="inner-content">
+    ${sectionMarker('C O L O P H O N')}
+    <h1 style="text-align:center;">On the Author &amp; the Press</h1>
+    <div class="h1-rule-centered"></div>
+    <h2>On the Author</h2>
+    <p><strong>V. Kostich</strong> is a Controller and interim Chief Financial Officer working in private-equity-backed and growth-stage companies. His practice centers on operational efficiency, enterprise resource planning, financial systems automation, and the practical application of artificial intelligence to finance back-office work.</p>
+    <p>He writes from Laguna Niguel, California, where the present volume was compiled in MMXXVI.</p>
+    <h2>On the Series</h2>
+    <p>The <i>Institutional Finance Series</i> is an ongoing exploration of finance, technology, and the architecture of operational leverage. Forthcoming volumes will address: the month-end close, integration of newly-acquired entities, covenant compliance and lender reporting, the modern accounts payable function, multi-entity consolidation, and the design of finance organizations at scale.</p>
+    <h2>A Note on the Design</h2>
+    <p>The text is set in <i>Crimson Pro</i>; section headings in <i>IBM Plex Serif</i>; titles in <i>Gloock</i>; catalog markings in <i>IBM Plex Mono</i>. The frontispiece bears the printer's device of the Press: a balanced ledger encircled by the Latin <i>Debitor et Creditor</i> and <i>Nullius in verba</i>.</p>
+    <div class="colophon-final">
+      <div class="colophon-final-rule"></div>
+      <div class="colophon-press">I N S T I T U T I O N A L &nbsp; P R E S S</div>
+      <div class="colophon-loc">Laguna Niguel &middot; California &middot; MMXXVI</div>
+      <div class="colophon-rights">All rights reserved. &nbsp;&middot;&nbsp; Cum privilegio.</div>
+    </div>
+  </div>
+  ${pageFooter('VIII')}
+`));
+
+// ============================================================
+// INITIALIZE STPAGEFLIP
+// ============================================================
+const isMobile = window.innerWidth < 760;
+const pageWidth = isMobile ? 320 : 480;
+const pageHeight = isMobile ? 440 : 660;
+
+const pageFlip = new St.PageFlip(bookEl, {
+  width: pageWidth,
+  height: pageHeight,
+  size: 'fixed',
+  showCover: true,
+  flippingTime: 800,
+  usePortrait: true,
+  startZIndex: 0,
+  autoSize: true,
+  maxShadowOpacity: 0.5,
+  mobileScrollSupport: false,
+  swipeDistance: 30,
+  drawShadow: true,
+  useMouseEvents: true,
+  clickEventForward: true,
+  disableFlipByClick: false
+});
+
+pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+// Update page indicator
+const totalPages = pageFlip.getPageCount();
+document.getElementById('totPage').textContent = totalPages;
+document.getElementById('curPage').textContent = '1';
+
+pageFlip.on('flip', (e) => {
+  const cur = e.data + 1;
+  document.getElementById('curPage').textContent = cur;
+  document.getElementById('prevBtn').disabled = (e.data === 0);
+  document.getElementById('nextBtn').disabled = (e.data === totalPages - 1);
+});
+
+// Buttons
+document.getElementById('nextBtn').addEventListener('click', () => pageFlip.flipNext());
+document.getElementById('prevBtn').addEventListener('click', () => pageFlip.flipPrev());
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); pageFlip.flipNext(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); pageFlip.flipPrev(); }
+});
+
+// Initial button state
+document.getElementById('prevBtn').disabled = true;
+</script>
+
+</body>
+</html>
